@@ -11,7 +11,7 @@ separators —
 The extension restores the structure and shows each socket on its own line,
 with a type icon and a color tag for the gem family.
 
-<img width="1031" height="497" alt="image" src="https://github.com/user-attachments/assets/436e5176-3427-44c7-86f2-b1890f0c56de" />
+<img width="1033" height="496" alt="image" src="https://github.com/user-attachments/assets/549b5201-7937-4af5-ad27-2e858940eb88" />
 
 ## How it works
 

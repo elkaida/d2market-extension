@@ -11,6 +11,8 @@ separators —
 The extension restores the structure and shows each socket on its own line,
 with a type icon and a color tag for the gem family.
 
+<img width="1031" height="497" alt="image" src="https://github.com/user-attachments/assets/436e5176-3427-44c7-86f2-b1890f0c56de" />
+
 ## How it works
 
 - Works **only on market.dota2.net pages**, with no requests to Steam or

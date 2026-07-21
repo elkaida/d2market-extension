@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+  <title>D2Market</title>
+</head>
+<body>
+  <div class="card">
+    <header class="hd">
+      <img class="hd-glyph" src="../runes/rune_prismatic.png" alt="">
+      <div class="hd-text">
+        <div class="hd-title">D2Market</div>
+        <div class="hd-sub" data-i18n="subtitle">Readable descriptions</div>
+      </div>
+    </header>
+
+    <div class="rule"></div>
+
+    <label class="toggle" for="enabled">
+      <span class="toggle-text">
+        <span class="toggle-name" data-i18n="toggleName">Format descriptions</span>
+        <span class="toggle-hint" data-i18n="toggleHint">Splits merged text into rows with runes</span>
+      </span>
+      <span class="switch">
+        <input type="checkbox" id="enabled">
+        <span class="track"><span class="thumb"></span></span>
+      </span>
+    </label>
+
+    <div class="legend">
+      <div class="legend-title" data-i18n="legendTitle">Socket types</div>
+      <ul class="legend-list">
+        <li style="--c:#E8A33D" data-i18n="legendRune">Rune</li>
+        <li style="--c:#A98BE0" data-i18n="legendEthereal">Ethereal</li>
+        <li style="--c:#56B6E0" data-i18n="legendKinetic">Kinetic</li>
+        <li style="--c:#E8B84B" data-i18n="legendPrismatic">Prismatic</li>
+        <li style="--c:#B06BD6" data-i18n="legendUnusual">Unusual</li>
+        <li style="--c:#6A7078" data-i18n="legendEmpty">Empty</li>
+      </ul>
+    </div>
+
+    <footer class="ft" data-i18n="footer">Works on market.dota2.net item pages</footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

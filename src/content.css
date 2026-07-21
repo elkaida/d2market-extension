@@ -1,0 +1,129 @@
+/*
+ * D2Market — читаемые описания. Стили внедряемого блока гнёзд.
+ * Всё под .d2m-sockets, чтобы не задеть остальную вёрстку сайта.
+ * Палитра под светлую тему market.dota2.net (белый фон, тёмный текст),
+ * визуальный язык — панель сокетинга Dota 2: врезанные слоты и рамка руны.
+ */
+
+/* Снимаем ограничение высоты сворачиваемого блока, чтобы столбик не обрезался. */
+#descr.d2m-on { max-height: none !important; }
+
+.d2m-sockets {
+  --d2m-fg: #2A2532;   /* значение */
+  --d2m-dim: #8A8F98;  /* второстепенный текст */
+  --d2m-gold: #A9781E; /* золото UI Dota на светлом */
+  --d2m-panel: rgba(90, 80, 110, 0.045);
+  --d2m-line: rgba(30, 25, 40, 0.12);
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 2px 0 4px;
+  padding: 12px 12px 13px;
+  border: 1px solid var(--d2m-line);
+  border-radius: 6px;
+  background: var(--d2m-panel);
+  box-sizing: border-box;
+}
+.d2m-sockets * { box-sizing: border-box; }
+
+/* Эйбраунд: что это за блок и сколько гнёзд (реальная информация). */
+.d2m-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.d2m-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--d2m-dim);
+}
+.d2m-count {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--d2m-gold);
+  padding: 1px 6px;
+  border: 1px solid rgba(169, 120, 30, 0.4);
+  border-radius: 999px;
+  line-height: 1.4;
+}
+.d2m-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(169, 120, 30, 0.35), rgba(169, 120, 30, 0));
+}
+
+/* Строка гнезда: [рамка с руной] [значение / тип]. */
+.d2m-socket {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 7px 5px 6px;
+  border-radius: 5px;
+  border-left: 3px solid var(--accent, #9AA0AC);
+  background: rgba(30, 25, 40, 0.015);
+  transition: background 120ms ease;
+}
+.d2m-socket:hover { background: rgba(30, 25, 40, 0.05); }
+
+/* Рамка вокруг руны — врезанное гнездо. */
+.d2m-frame {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--d2m-line);
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 120% at 50% 28%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%),
+    rgba(20, 16, 30, 0.05);
+  box-shadow: inset 0 1px 2px rgba(20, 16, 30, 0.12);
+}
+.d2m-glyph {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(20, 16, 30, 0.28));
+}
+
+.d2m-text { min-width: 0; }
+.d2m-value {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--d2m-fg);
+  word-break: break-word;
+}
+.d2m-label {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent, #9AA0AC);
+}
+
+/* Пустое гнездо — приглушаем, значение курсивом. */
+.d2m-empty { opacity: 0.62; }
+.d2m-empty .d2m-value { font-style: italic; font-weight: 500; color: var(--d2m-dim); }
+.d2m-empty .d2m-label { color: var(--d2m-dim); }
+
+/* Прочий текст описания без типа гнезда. */
+.d2m-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--d2m-dim);
+  padding: 2px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d2m-socket { transition: none; }
+}

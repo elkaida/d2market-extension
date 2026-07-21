@@ -1,0 +1,16 @@
+{
+  "appName": { "message": "D2Market — description fixer" },
+  "appDescription": { "message": "Splits the merged item description on market.dota2.net into a tidy column: rune/gem icon on the left, value on the right." },
+  "subtitle": { "message": "Readable descriptions" },
+  "toggleName": { "message": "Format descriptions" },
+  "toggleHint": { "message": "Splits merged text into rows with runes" },
+  "legendTitle": { "message": "Socket types" },
+  "legendRune": { "message": "Rune" },
+  "legendEthereal": { "message": "Ethereal" },
+  "legendKinetic": { "message": "Kinetic" },
+  "legendPrismatic": { "message": "Prismatic" },
+  "legendUnusual": { "message": "Unusual" },
+  "legendEmpty": { "message": "Empty" },
+  "footer": { "message": "Works on market.dota2.net item pages" },
+  "sockets": { "message": "Sockets" }
+}

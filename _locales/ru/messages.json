@@ -1,0 +1,16 @@
+{
+  "appName": { "message": "D2Market — читаемые описания" },
+  "appDescription": { "message": "Разбивает слипшееся описание предмета на market.dota2.net в аккуратный столбик: иконка руны/самоцвета слева, значение справа." },
+  "subtitle": { "message": "Читаемые описания" },
+  "toggleName": { "message": "Форматировать описания" },
+  "toggleHint": { "message": "Разбивает слипшийся текст на строки с рунами" },
+  "legendTitle": { "message": "Типы гнёзд" },
+  "legendRune": { "message": "Руна" },
+  "legendEthereal": { "message": "Потусторонний" },
+  "legendKinetic": { "message": "Кинетический" },
+  "legendPrismatic": { "message": "Призматический" },
+  "legendUnusual": { "message": "Необычный" },
+  "legendEmpty": { "message": "Пустое" },
+  "footer": { "message": "Работает на страницах предметов market.dota2.net" },
+  "sockets": { "message": "Гнёзда" }
+}

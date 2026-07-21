@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "version": "1.0.0",
+  "default_locale": "en",
+  "description": "__MSG_appDescription__",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "128": "runes/rune_prismatic.png"
+    }
+  },
+  "icons": {
+    "128": "runes/rune_prismatic.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://market.dota2.net/*"],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["runes/*.png", "runes/*.jpg"],
+      "matches": ["https://market.dota2.net/*"]
+    }
+  ]
+}

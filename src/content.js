@@ -73,6 +73,36 @@
     },
   };
 
+  // Именованные руны Steam не переводит: на любом маркете они приходят
+  // по-английски ("Rune of the Foreseer's Contract", "Rune of Wolf Training").
+  // Это тип гнезда (семейство inscribed), стоящий между значениями.
+  // Название — "Rune of" + слова через ПРОБЕЛ, где каждое слово = заглавная +
+  // строчные (шаблон [A-Za-z][a-z0-9'’.-]*). Так совпадение обрывается на месте
+  // склейки со следующей меткой: и на кириллице ("ContractУбийств"), и на
+  // англомаркете, где метка тоже слипается camelCase'ом ("TrainingFreezing").
+  // Sticky-флаг привязывает поиск ровно к текущей позиции разбора.
+  const NAMED_RUNE_RE = /Rune of [A-Za-z][a-z0-9'’.\-]*(?: [A-Za-z][a-z0-9'’.\-]*)*/y;
+
+  /*
+   * Значение гнезда иногда слипается из нескольких строк Steam: заголовок
+   * (имя команды/создателя) и подряд идущие счётчики "Метка: число"
+   * ("Dota CinemaGames Watched: 0Matches Played: 82"). Разбиваем обратно:
+   *   1) после каждого "…: число", если сразу идёт буква — новая метка;
+   *   2) на месте склейки строк: строчная/цифра сразу перед заглавной (без
+   *      пробела) — граница строк Steam. Работает для обоих языков: "aGames",
+   *      "0Matches", "aПросмотрено", "5Rune". Метки из нескольких слов
+   *      ("Games Watched") не рвутся — там между словами есть пробел.
+   * Одиночное значение ("Assassination Score: 65.5") остаётся одной строкой.
+   */
+  function splitStatLines(value) {
+    return value
+      .replace(/(:\s*-?\d[\d.,]*%?)(?=[A-Za-zА-ЯЁа-яё])/g, "$1\n")
+      .replace(/([a-zа-яё0-9'’.)\]])(?=[A-ZА-ЯЁ])/g, "$1\n")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
   function detectLang() {
     const c = document.body && document.body.className || "";
     if (/\blang-en\b/.test(c)) return "en";
@@ -133,8 +163,10 @@
     const pushRow = (value, label, type) => {
       value = value.trim();
       const isEmpty = d.emptyValue.some((e) => value === e);
+      const val = isEmpty ? d.emptyWord : value;
       rows.push({
-        value: isEmpty ? d.emptyWord : value,
+        value: val,
+        lines: isEmpty ? [val] : splitStatLines(val),
         label,
         type: isEmpty && type === "empty" ? "empty" : type,
         empty: isEmpty,
@@ -145,6 +177,12 @@
       let hit = null;
       for (const lab of labels) {
         if (text.startsWith(lab, i)) { hit = { label: lab, type: d.exact[lab], len: lab.length }; break; }
+      }
+      // Именованная руна ("Rune of …") — тоже тип гнезда, ищем её на позиции i.
+      if (!hit) {
+        NAMED_RUNE_RE.lastIndex = i;
+        const m = NAMED_RUNE_RE.exec(text);
+        if (m && m.index === i) hit = { label: m[0].trim(), type: "inscribed", len: m[0].length };
       }
       // Тип засчитываем только если перед ним есть непустое значение —
       // так мы не ловим ложные совпадения внутри значения.
@@ -163,10 +201,10 @@
     if (tail) {
       const ag = autographTail(tail, lang);
       if (ag) {
-        rows.push({ value: ag.value, label: ag.label, type: "autograph", empty: false });
+        rows.push({ value: ag.value, lines: [ag.value], label: ag.label, type: "autograph", empty: false });
         matched++;
       } else {
-        rows.push({ value: tail, label: null, type: "text", empty: false });
+        rows.push({ value: tail, lines: [tail], label: null, type: "text", empty: false });
       }
     }
 
@@ -210,7 +248,10 @@
       img.loading = "lazy";
 
       const text = el("div", "d2m-text", row);
-      el("div", "d2m-value", text).textContent = r.value;
+      const lines = r.lines && r.lines.length ? r.lines : [r.value];
+      lines.forEach((ln, idx) => {
+        el("div", idx === 0 ? "d2m-value" : "d2m-value d2m-sub", text).textContent = ln;
+      });
       if (r.label) el("div", "d2m-label", text).textContent = r.label;
     }
 
@@ -230,8 +271,10 @@
     const sockets = parsed.rows.filter((r) => r.type !== "text");
     if (!sockets.length) return false;
     if (parsed.rows.some((r) => r.type === "text")) return false; // есть текстовый хвост — это описание
-    // значение размером с лор — не гнездо (у автографа подпись длиннее, его не проверяем)
-    if (sockets.some((r) => r.type !== "autograph" && r.value.length > 80)) return false;
+    // значение размером с лор — не гнездо (у автографа подпись длиннее, его не проверяем).
+    // Проверяем длину каждой строки по отдельности: у гнезда с несколькими
+    // счётчиками они короткие, даже если слипшийся текст суммарно длинный.
+    if (sockets.some((r) => r.type !== "autograph" && (r.lines || [r.value]).some((l) => l.length > 80))) return false;
     return true;
   }
 
@@ -248,13 +291,19 @@
     return null;
   }
 
-  // У предмета с сетом/лором #descr содержит много <p>: название набора,
+  // У предмета с сетом/лором описание — это много <p>: название набора,
   // ссылки на предметы, лор, "(Нельзя удалить)" и — отдельным абзацем —
   // слипшийся блок гнёзд. Находим именно тот <p>, что разбирается в гнёзда.
+  //
+  // Вёрстка отличается по языкам: на RU все абзацы лежат ВНУТРИ #descr, а на EN
+  // #descr (класс expansible) держит только свёрнутую превьюшку ("Styles: …"),
+  // а остальные абзацы, включая блок гнёзд, — это СИБЛИНГИ #descr в общей
+  // колонке .item-page-right. Поэтому ищем по всей правой колонке.
   function findSocketParagraph() {
     const descr = document.getElementById("descr");
-    if (!descr) return null;
-    for (const p of descr.querySelectorAll("p")) {
+    const root = document.querySelector(".item-page-right") || descr;
+    if (!root) return null;
+    for (const p of root.querySelectorAll("p")) {
       if (p.childElementCount > 0) continue; // абзацы со ссылками/разметкой пропускаем
       const text = p.textContent.trim();
       if (!text) continue;
@@ -273,8 +322,10 @@
     original = p;
     injected = buildBlock(parsed.rows);
     p.style.display = "none";
-    descr.insertBefore(injected, p);
-    descr.classList.add("d2m-on");
+    // Вставляем перед абзацем гнёзд в его РЕАЛЬНОГО родителя — так работает
+    // и когда <p> внутри #descr (RU), и когда он сиблинг #descr (EN).
+    p.parentNode.insertBefore(injected, p);
+    if (descr) descr.classList.add("d2m-on"); // снять клип высоты, если <p> внутри #descr
   }
 
   function revert() {

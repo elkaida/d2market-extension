@@ -102,6 +102,9 @@
   color: var(--d2m-fg);
   word-break: break-word;
 }
+/* Доп. строки одного гнезда (заголовок команды + несколько счётчиков). */
+.d2m-value + .d2m-value { margin-top: 3px; }
+.d2m-sub { font-weight: 500; }
 .d2m-label {
   margin-top: 2px;
   font-size: 10px;
